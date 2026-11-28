@@ -56,6 +56,27 @@ def extract_single_frame(video_path: str, output_path: str) -> np.ndarray:
     finally:
         cap.release()
 
+
+def count_frames(video_path: str) -> int:
+    if not os.path.exists(video_path):
+        raise FileNotFoundError(f"the video path {video_path} does not exist")
+    
+    cap = cv2.VideoCapture(video_path)
+
+    try:
+        if not cap.isOpened():
+            raise ValueError(f"the video path {video_path} is not a valid video file")
+        
+        frames_count = 0
+        while True:
+            ret, frame = cap.read()
+            if not ret or frame is None:
+                break
+            frames_count += 1
+        return frames_count
+    finally:
+        cap.release()
+        
 if __name__ == "__main__":
     video_path = "data\\walk_cycle.mp4"  # Replace with your video path
     output_path = "results\\frame_0.jpg"  # Replace with your desired output path
@@ -70,3 +91,6 @@ if __name__ == "__main__":
     print(f"Extracted frame shape: {frame.shape}")
     print(f"Frame saved to: {output_path}")
     print(f"Frame data type: {frame.dtype}")
+    
+    frames_count = count_frames(video_path)
+    print(f"Counted frames in video: {frames_count}")
